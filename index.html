@@ -84,7 +84,6 @@
   .field input:focus-visible { box-shadow: 0 0 0 3px var(--gold-dim), 0 0 0 1px var(--gold); }
   .auth-error { margin: 0; color: var(--coral); font-size: 0.85rem; }
   .setup-note { color: var(--paper-dim); font-size: 0.9rem; line-height: 1.6; }
-  .setup-note code { background: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0.1rem 0.35rem; font-size: 0.85em; }
 
   /* ---------- App shell ---------- */
   .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; height: 100dvh; }
@@ -98,20 +97,11 @@
   .chat-actions { display: flex; gap: 0.5rem; padding: 0 0.4rem 0.9rem; }
   .chat-actions .btn { flex: 1; }
 
-  .chat-search { padding: 0 0.4rem 0.75rem; }
-  .chat-search input {
-    width: 100%; background: var(--ink); border: 1px solid var(--line); border-radius: 8px;
-    padding: 0.5rem 0.7rem; color: var(--paper); font-size: 0.85rem;
-  }
-
-  .section-heading { margin: 0.6rem 0 0.4rem; padding: 0 0.4rem; font-size: 0.72rem; letter-spacing: 0.03em;
-    text-transform: uppercase; color: var(--paper-dim); }
-
   .chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem;
     overflow-y: auto; flex: 1 1 auto; min-height: 0; }
   .chat-item {
     display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.5rem; border-radius: 9px;
-    border: none; background: none; width: 100%; text-align: left; color: var(--paper);
+    border: none; background: none; width: 100%; text-align: left; color: var(--paper); position: relative;
   }
   .chat-item:hover { background: var(--panel-2); }
   .chat-item.is-active { background: var(--gold-dim); }
@@ -132,15 +122,38 @@
   .chat-meta { min-width: 0; flex: 1; }
   .chat-meta .cname { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-meta .cpreview { font-size: 0.76rem; color: var(--paper-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-meta.has-unread .cname, .chat-meta.has-unread .cpreview { color: var(--paper); font-weight: 600; }
+
+  .unread-badge {
+    flex: none; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+    background: var(--gold); color: #211405; font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .notify-row { padding: 0 0.4rem 0.6rem; }
+  .notify-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.6rem;
+    color: var(--paper-dim); font-size: 0.78rem; font-weight: 600;
+  }
+  .notify-btn.is-on { color: var(--good); border-color: var(--good); }
 
   .me { margin-top: 0.9rem; padding-top: 1rem; border-top: 1px solid var(--line); padding-left: 0.4rem; padding-right: 0.4rem; }
-  .me-name { margin: 0 0 0.6rem; font-weight: 600; word-break: break-word; font-size: 0.9rem; }
-  .me .btn-ghost { width: 100%; }
+  .me-name-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
+  .me-name-row .me-name { margin: 0; flex: 1; min-width: 0; font-weight: 600; font-size: 0.9rem; word-break: break-word; }
+  .me-edit-btn { background: none; border: none; color: var(--paper-dim); font-size: 0.8rem; flex: none; padding: 0.1rem; }
+  .me-edit-btn:hover { color: var(--gold); }
+  .me-name-edit { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+  .me-name-edit input {
+    flex: 1; min-width: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 7px;
+    padding: 0.4rem 0.55rem; color: var(--paper); font-size: 0.85rem;
+  }
+  .me-name-error { color: var(--coral); font-size: 0.76rem; margin: -0.3rem 0 0.5rem; }
 
   .room { display: flex; flex-direction: column; min-width: 0; }
   .room-header {
     display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.5rem;
-    border-bottom: 1px solid var(--line); flex: none;
+    border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap;
   }
   .icon-btn {
     display: none; background: none; border: 1px solid var(--line); border-radius: 8px;
@@ -154,8 +167,17 @@
   .feed-inner { max-width: 700px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.5rem; }
   .empty-state { margin: auto; text-align: center; color: var(--paper-dim); font-family: var(--font-display); font-size: 1.05rem; padding: 2rem; }
 
-  /* ---------- Chat bubbles: mine on the right, theirs on the left ---------- */
-  .msg { display: flex; flex-direction: column; max-width: 100%; }
+  /* ---------- Chat bubbles & Swipe & Actions ---------- */
+  .msg-swipe-wrap { position: relative; width: 100%; display: flex; }
+  .msg.theirs .msg-swipe-wrap { justify-content: flex-start; }
+  .msg.mine .msg-swipe-wrap { justify-content: flex-end; }
+  .msg-swipe-inner { display: flex; flex-direction: column; max-width: 100%; touch-action: pan-y; transition: transform 0.15s ease; }
+  .reply-affordance {
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; font-size: 1.1rem;
+    color: var(--paper-dim); transition: opacity 0.1s ease;
+  }
+
+  .msg { display: flex; flex-direction: column; max-width: 100%; margin-bottom: 0.25rem; }
   .msg.theirs { align-items: flex-start; }
   .msg.mine { align-items: flex-end; }
   .msg-name { font-weight: 600; font-size: 0.78rem; color: var(--gold); padding: 0 0.95rem 0.2rem; }
@@ -166,22 +188,49 @@
   .msg.theirs .msg-bubble { background: var(--panel-2); border-bottom-left-radius: 4px; }
   .msg.mine .msg-bubble { background: var(--gold); color: #211405; border-bottom-right-radius: 4px; }
   .msg-body { margin: 0; white-space: pre-wrap; word-break: break-word; }
-  .msg-time {
-    font-size: 0.68rem; text-align: right; opacity: 0.7; align-self: flex-end;
-  }
+  
+  .msg-time-row { display: flex; align-items: center; gap: 0.3rem; align-self: flex-end; }
+  .msg-time { font-size: 0.68rem; opacity: 0.7; }
   .msg.theirs .msg-time { color: var(--paper-dim); }
   .msg.mine .msg-time { color: #211405; }
+  
+  .msg-ticks { font-size: 0.78rem; letter-spacing: -0.12em; }
+  .msg-ticks.sent { color: rgba(33, 20, 5, 0.55); }
+  .msg-ticks.delivered { color: rgba(33, 20, 5, 0.75); }
+  .msg-ticks.read { color: #1c5fae; }
+
+  .msg-reply-quote {
+    border-left: 3px solid var(--gold); background: rgba(0, 0, 0, 0.15); border-radius: 6px;
+    padding: 0.3rem 0.5rem; font-size: 0.78rem; opacity: 0.85; max-width: 100%;
+  }
+  .msg.mine .msg-reply-quote { background: rgba(33, 20, 5, 0.12); border-left-color: #211405; }
+  .msg-reply-quote .rq-name { font-weight: 700; display: block; }
+  .msg-reply-quote .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+  .msg-actions { display: flex; gap: 0.3rem; margin-top: 0.15rem; }
+  .msg-actions button {
+    background: none; border: none; color: var(--paper-dim); font-size: 0.78rem; padding: 0.1rem 0.3rem; border-radius: 5px;
+  }
+  .msg-actions button:hover { color: var(--paper); background: var(--panel-2); }
+  .msg-deleted { font-style: italic; color: var(--paper-dim); }
+  .msg-edited-tag { font-size: 0.68rem; opacity: 0.65; margin-left: 0.3rem; }
+
+  .edit-box { display: flex; flex-direction: column; gap: 0.4rem; min-width: 180px; }
+  .edit-box textarea {
+    background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; color: var(--paper);
+    resize: vertical; min-height: 44px;
+  }
+  .edit-box-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+  .edit-box-actions button { font-size: 0.76rem; padding: 0.25rem 0.55rem; }
 
   .msg-attachment img, .msg-attachment video {
     max-width: min(320px, 100%); max-height: 320px; border-radius: 10px; display: block;
     border: 1px solid var(--line);
   }
-  .msg.mine .msg-attachment img, .msg.mine .msg-attachment video { border-color: rgba(33, 20, 5, 0.25); }
   .msg-file-card {
     display: flex; align-items: center; gap: 0.6rem; background: var(--panel); border: 1px solid var(--line);
     border-radius: 10px; padding: 0.6rem 0.75rem; max-width: 320px; text-decoration: none; color: var(--paper);
   }
-  .msg-file-card:hover { border-color: var(--paper-dim); }
   .msg.mine .msg-file-card {
     background: rgba(33, 20, 5, 0.12); border-color: rgba(33, 20, 5, 0.25); color: #211405;
   }
@@ -189,7 +238,16 @@
   .msg-file-card .file-info { min-width: 0; }
   .msg-file-card .file-name { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .msg-file-card .file-size { font-size: 0.75rem; color: var(--paper-dim); }
-  .msg.mine .msg-file-card .file-size { color: rgba(33, 20, 5, 0.7); }
+
+  .reply-preview {
+    max-width: 700px; margin: 0 auto 0.5rem; background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--gold); border-radius: 8px; padding: 0.45rem 0.65rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .reply-preview .rp-text { flex: 1; min-width: 0; font-size: 0.82rem; }
+  .reply-preview .rp-text .rq-name { font-weight: 700; color: var(--gold); display: block; font-size: 0.76rem; }
+  .reply-preview .rp-text .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .reply-preview .rp-close { flex: none; background: none; border: none; color: var(--paper-dim); font-size: 1rem; }
 
   .composer { flex: none; background: var(--panel-2); border-top: 1px solid var(--line); padding: 1rem 1.5rem; }
   .composer-inner { max-width: 700px; margin: 0 auto; display: flex; gap: 0.6rem; align-items: flex-end; }
@@ -197,16 +255,18 @@
     flex: 1; resize: none; background: var(--ink); border: 1px solid var(--line); border-radius: 10px;
     padding: 0.65rem 0.85rem; max-height: 140px; overflow-y: auto; line-height: 1.4;
   }
-  .composer textarea:focus-visible { box-shadow: 0 0 0 3px var(--gold-dim), 0 0 0 1px var(--gold); }
   .attach-btn {
     background: none; border: 1px solid var(--line); border-radius: 8px; width: 42px; height: 42px;
     flex: none; color: var(--paper-dim); font-size: 1.1rem;
+    display: inline-flex; align-items: center; justify-content: center;
   }
   .attach-btn:hover { color: var(--paper); border-color: var(--paper-dim); }
-  #fileInput { display: none; }
-  .upload-status { max-width: 700px; margin: 0 auto; font-size: 0.78rem; color: var(--paper-dim); padding: 0.4rem 0 0; }
+  .mic-btn.is-listening { color: var(--coral); border-color: var(--coral); animation: pulseMic 1s ease-in-out infinite; }
+  @keyframes pulseMic { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-  .sidebar-backdrop { display: none; }
+  #fileInput { display: none; }
+  #importFileInput { display: none; }
+  .upload-status { max-width: 700px; margin: 0 auto; font-size: 0.78rem; color: var(--paper-dim); padding: 0.4rem 0 0; }
 
   /* ---------- Modals ---------- */
   .modal-overlay {
@@ -239,103 +299,6 @@
   .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 0.25rem; }
   .modal-empty { color: var(--paper-dim); font-size: 0.85rem; padding: 0.5rem; }
 
-  /* ---------- Username edit ---------- */
-  .me-name-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
-  .me-name-row .me-name { margin: 0; flex: 1; min-width: 0; }
-  .me-edit-btn { background: none; border: none; color: var(--paper-dim); font-size: 0.8rem; flex: none; padding: 0.1rem; }
-  .me-edit-btn:hover { color: var(--gold); }
-  .me-name-edit { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
-  .me-name-edit input {
-    flex: 1; min-width: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 7px;
-    padding: 0.4rem 0.55rem; color: var(--paper); font-size: 0.85rem;
-  }
-  .me-name-edit button { flex: none; padding: 0.4rem 0.6rem; font-size: 0.78rem; }
-  .me-name-error { color: var(--coral); font-size: 0.76rem; margin: -0.3rem 0 0.5rem; }
-
-  /* ---------- Notification toggle ---------- */
-  .notify-row { padding: 0 0.4rem 0.6rem; }
-  .notify-btn {
-    width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.6rem;
-    color: var(--paper-dim); font-size: 0.78rem; font-weight: 600;
-  }
-  .notify-btn.is-on { color: var(--good); border-color: var(--good); }
-
-  /* ---------- Unread badge ---------- */
-  .chat-item { position: relative; }
-  .unread-badge {
-    flex: none; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
-    background: var(--gold); color: #211405; font-size: 0.7rem; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .chat-meta.has-unread .cname, .chat-meta.has-unread .cpreview { color: var(--paper); font-weight: 600; }
-
-  /* ---------- Message status ticks ---------- */
-  .msg-ticks { font-size: 0.78rem; letter-spacing: -0.12em; }
-  .msg-ticks.sent { color: rgba(33, 20, 5, 0.55); }
-  .msg-ticks.delivered { color: rgba(33, 20, 5, 0.75); }
-  .msg-ticks.read { color: #1c5fae; }
-  .msg-time-row { display: flex; align-items: center; gap: 0.3rem; align-self: flex-end; }
-
-  /* ---------- Reply quote inside a bubble ---------- */
-  .msg-reply-quote {
-    border-left: 3px solid var(--gold); background: rgba(0, 0, 0, 0.15); border-radius: 6px;
-    padding: 0.3rem 0.5rem; font-size: 0.78rem; opacity: 0.85; max-width: 100%;
-  }
-  .msg.mine .msg-reply-quote { background: rgba(33, 20, 5, 0.12); border-left-color: #211405; }
-  .msg-reply-quote .rq-name { font-weight: 700; display: block; }
-  .msg-reply-quote .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-
-  /* ---------- Swipeable row + message action buttons ---------- */
-  .msg-swipe-wrap { position: relative; width: 100%; display: flex; }
-  .msg.theirs .msg-swipe-wrap { justify-content: flex-start; }
-  .msg.mine .msg-swipe-wrap { justify-content: flex-end; }
-  .msg-swipe-inner { display: flex; flex-direction: column; max-width: 100%; touch-action: pan-y; transition: transform 0.15s ease; }
-  .reply-affordance {
-    position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; font-size: 1.1rem;
-    color: var(--paper-dim); transition: opacity 0.1s ease;
-  }
-  .msg-actions {
-    display: flex; gap: 0.3rem; margin-top: 0.15rem;
-  }
-  .msg-actions button {
-    background: none; border: none; color: var(--paper-dim); font-size: 0.78rem; padding: 0.1rem 0.3rem;
-    border-radius: 5px;
-  }
-  .msg-actions button:hover { color: var(--paper); background: var(--panel-2); }
-  .msg-deleted { font-style: italic; color: var(--paper-dim); }
-  .msg-edited-tag { font-size: 0.68rem; opacity: 0.65; margin-left: 0.3rem; }
-
-  /* ---------- Reply preview above composer ---------- */
-  .reply-preview {
-    max-width: 700px; margin: 0 auto 0.5rem; background: var(--panel); border: 1px solid var(--line);
-    border-left: 3px solid var(--gold); border-radius: 8px; padding: 0.45rem 0.65rem;
-    display: flex; align-items: center; gap: 0.6rem;
-  }
-  .reply-preview .rp-text { flex: 1; min-width: 0; font-size: 0.82rem; }
-  .reply-preview .rp-text .rq-name { font-weight: 700; color: var(--gold); display: block; font-size: 0.76rem; }
-  .reply-preview .rp-text .rq-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  .reply-preview .rp-close { flex: none; background: none; border: none; color: var(--paper-dim); font-size: 1rem; }
-
-  /* ---------- Inline edit box ---------- */
-  .edit-box { display: flex; flex-direction: column; gap: 0.4rem; min-width: 180px; }
-  .edit-box textarea {
-    background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; color: var(--paper);
-    resize: vertical; min-height: 44px;
-  }
-  .edit-box-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
-  .edit-box-actions button { font-size: 0.76rem; padding: 0.25rem 0.55rem; }
-
-  /* ---------- Mic + archive tag ---------- */
-  .mic-btn.is-listening { color: var(--coral); border-color: var(--coral); animation: pulseMic 1s ease-in-out infinite; }
-  @keyframes pulseMic { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  .msg.is-archived { opacity: 0.72; }
-  .archive-tag { font-size: 0.65rem; color: var(--paper-dim); border: 1px solid var(--line); border-radius: 5px; padding: 0 0.3rem; margin-left: 0.3rem; }
-  #importFileInput { display: none; }
-
-  ::-webkit-scrollbar { width: 9px; height: 9px; }
-  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
-
   @media (max-width: 760px) {
     .app { grid-template-columns: 1fr; }
     .sidebar {
@@ -343,10 +306,10 @@
       transition: transform 0.2s ease; z-index: 20;
     }
     .sidebar.is-open { transform: translateX(0); }
+    .sidebar-backdrop { display: none; }
     .sidebar-backdrop.is-open { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 15; }
     .icon-btn { display: inline-flex; align-items: center; justify-content: center; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -403,7 +366,7 @@
       <div class="me">
         <div class="me-name-row">
           <p id="meName" class="me-name"></p>
-          <button id="editNameBtn" type="button" class="me-edit-btn" title="Change your name">✏️</button>
+          <button id="editNameBtn" type="button" class="me-edit-btn" title="Change your username">✏️</button>
         </div>
         <div id="nameEditRow" class="me-name-edit" hidden>
           <input type="text" id="newNameInput" maxlength="40" />
@@ -446,7 +409,7 @@
       </div>
       <form id="composerForm" class="composer">
         <div class="composer-inner">
-          <button type="button" id="attachBtn" class="attach-btn" title="Attach a file, image or video" disabled>📎</button>
+          <button type="button" id="attachBtn" class="attach-btn" title="Attach an image, video or file" disabled>📎</button>
           <input type="file" id="fileInput" />
           <button type="button" id="micBtn" class="attach-btn mic-btn" title="Voice to text" disabled hidden>🎤</button>
           <textarea id="messageInput" placeholder="Say something…" rows="1" maxlength="2000" disabled></textarea>
@@ -454,6 +417,26 @@
         </div>
       </form>
     </main>
+  </div>
+
+  <!-- Delete account modal -->
+  <div id="deleteAccountModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Delete your account</h3>
+      <p class="setup-note">
+        This permanently deletes your profile and signs you out of every device. You'll be removed
+        from all chats and groups. This cannot be undone.
+      </p>
+      <label class="field">
+        <span>Confirm your password</span>
+        <input type="password" id="deleteAccountPassword" autocomplete="current-password" />
+      </label>
+      <p id="deleteAccountError" class="auth-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal="deleteAccountModal">Cancel</button>
+        <button type="button" id="confirmDeleteAccountBtn" class="btn btn-danger">Delete my account</button>
+      </div>
+    </div>
   </div>
 
   <!-- New DM modal -->
@@ -491,32 +474,14 @@
   <!-- Group members modal -->
   <div id="membersModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <h3>Group members</h3>
+      <h3>Group members &amp; Settings</h3>
+      <label class="field" style="margin-bottom: 1rem; flex-direction: row; align-items: center; justify-content: space-between;">
+        <span>Allow any member to add people</span>
+        <input type="checkbox" id="allowMembersAddToggle" style="accent-color: var(--gold); width: 18px; height: 18px;" />
+      </label>
       <ul id="membersList" class="user-pick-list"></ul>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" data-close-modal="membersModal">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete account modal -->
-  <div id="deleteAccountModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <h3>Delete your account</h3>
-      <p class="setup-note">
-        This permanently deletes your profile and signs you out of every device. You'll be removed
-        from all your chats and groups. Messages you already sent stay visible to the people you
-        chatted with — same as if you'd left a group — but nothing else about your account remains.
-        This can't be undone.
-      </p>
-      <label class="field">
-        <span>Confirm your password</span>
-        <input type="password" id="deleteAccountPassword" autocomplete="current-password" />
-      </label>
-      <p id="deleteAccountError" class="auth-error" hidden></p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" data-close-modal="deleteAccountModal">Cancel</button>
-        <button type="button" id="confirmDeleteAccountBtn" class="btn btn-danger">Delete my account</button>
       </div>
     </div>
   </div>
@@ -528,6 +493,10 @@
       <label class="field">
         <span>Group name</span>
         <input type="text" id="groupNameInput" maxlength="60" placeholder="e.g. Weekend plans" />
+      </label>
+      <label class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <span>Allow any member to add others</span>
+        <input type="checkbox" id="groupAllowAddToggle" checked style="accent-color: var(--gold); width: 18px; height: 18px;" />
       </label>
       <label class="field">
         <span>Add people</span>
@@ -557,10 +526,6 @@
       getStorage, ref, uploadBytes, getDownloadURL
     } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-storage.js";
 
-    // ============================================================
-    // 1) PASTE YOUR FIREBASE PROJECT CONFIG HERE.
-    //    Get this from the Firebase console — see README.md.
-    // ============================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDilQNezZbvO8EErbHULaxTAxHWLvj-ycs",
       authDomain: "the-commons-2d54a.firebaseapp.com",
@@ -570,7 +535,6 @@
       appId: "1:631140497420:web:a8b3f0b37c17a936f39629",
       measurementId: "G-PBJ5MMF5G1"
     };
-    // ============================================================
 
     const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
@@ -585,12 +549,7 @@
         <div class="auth-card">
           <p class="auth-wordmark">The Commons</p>
           <p class="auth-tag">Almost there</p>
-          <p class="setup-note">
-            This page needs your Firebase project's details before anyone can sign in.
-            Open <code>index.html</code>, find the <code>firebaseConfig</code> block
-            near the bottom of the file, and paste in the values from your Firebase
-            console. The full walkthrough is in <code>README.md</code>.
-          </p>
+          <p class="setup-note">This page needs your Firebase config.</p>
         </div>`;
     } else {
       initApp();
@@ -602,7 +561,6 @@
       const db = getFirestore(app);
       const storage = getStorage(app);
 
-      // DOM refs
       const appEl = document.getElementById("app");
       const authForm = document.getElementById("authForm");
       const authTabs = document.querySelectorAll(".auth-tab");
@@ -620,6 +578,13 @@
       const confirmDeleteAccountBtn = document.getElementById("confirmDeleteAccountBtn");
       const authNotice = document.getElementById("authNotice");
       const meName = document.getElementById("meName");
+      const editNameBtn = document.getElementById("editNameBtn");
+      const nameEditRow = document.getElementById("nameEditRow");
+      const newNameInput = document.getElementById("newNameInput");
+      const saveNameBtn = document.getElementById("saveNameBtn");
+      const cancelNameBtn = document.getElementById("cancelNameBtn");
+      const nameEditError = document.getElementById("nameEditError");
+
       const sidebar = document.getElementById("sidebar");
       const sidebarBackdrop = document.getElementById("sidebarBackdrop");
       const menuBtn = document.getElementById("menuBtn");
@@ -635,6 +600,7 @@
       const attachBtn = document.getElementById("attachBtn");
       const fileInput = document.getElementById("fileInput");
       const uploadStatus = document.getElementById("uploadStatus");
+      const notifyBtn = document.getElementById("notifyBtn");
 
       const newDmBtn = document.getElementById("newDmBtn");
       const newGroupBtn = document.getElementById("newGroupBtn");
@@ -643,6 +609,7 @@
       const dmUserList = document.getElementById("dmUserList");
       const groupModal = document.getElementById("groupModal");
       const groupNameInput = document.getElementById("groupNameInput");
+      const groupAllowAddToggle = document.getElementById("groupAllowAddToggle");
       const groupSearch = document.getElementById("groupSearch");
       const groupUserList = document.getElementById("groupUserList");
       const groupError = document.getElementById("groupError");
@@ -651,19 +618,13 @@
       const membersBtn = document.getElementById("membersBtn");
       const membersModal = document.getElementById("membersModal");
       const membersList = document.getElementById("membersList");
+      const allowMembersAddToggle = document.getElementById("allowMembersAddToggle");
       const addPeopleModal = document.getElementById("addPeopleModal");
       const addPeopleSearch = document.getElementById("addPeopleSearch");
       const addPeopleUserList = document.getElementById("addPeopleUserList");
       const addPeopleError = document.getElementById("addPeopleError");
       const confirmAddPeopleBtn = document.getElementById("confirmAddPeopleBtn");
 
-      const editNameBtn = document.getElementById("editNameBtn");
-      const nameEditRow = document.getElementById("nameEditRow");
-      const newNameInput = document.getElementById("newNameInput");
-      const saveNameBtn = document.getElementById("saveNameBtn");
-      const cancelNameBtn = document.getElementById("cancelNameBtn");
-      const nameEditError = document.getElementById("nameEditError");
-      const notifyBtn = document.getElementById("notifyBtn");
       const exportBtn = document.getElementById("exportBtn");
       const importBtn = document.getElementById("importBtn");
       const importFileInput = document.getElementById("importFileInput");
@@ -705,7 +666,6 @@
             await signInWithEmailAndPassword(auth, email, password);
           }
         } catch (err) {
-          console.error("Auth error:", err && err.code, err);
           authError.textContent = friendlyAuthError(err);
           authError.hidden = false;
         } finally {
@@ -729,66 +689,7 @@
 
       signOutBtn.addEventListener("click", () => signOut(auth));
 
-      // ---------------- Delete account permanently ----------------
-      deleteAccountBtn.addEventListener("click", () => {
-        deleteAccountPassword.value = "";
-        deleteAccountError.hidden = true;
-        deleteAccountModal.classList.remove("hidden");
-        deleteAccountPassword.focus();
-      });
-
-      function friendlyDeleteError(err) {
-        switch (err && err.code) {
-          case "auth/wrong-password":
-          case "auth/invalid-credential": return "Wrong password.";
-          case "auth/too-many-requests": return "Too many tries — wait a bit and try again.";
-          default: return "Something went wrong. Try again.";
-        }
-      }
-
-      confirmDeleteAccountBtn.addEventListener("click", async () => {
-        deleteAccountError.hidden = true;
-        const password = deleteAccountPassword.value;
-        if (!password) {
-          deleteAccountError.textContent = "Enter your password to confirm.";
-          deleteAccountError.hidden = false;
-          return;
-        }
-        confirmDeleteAccountBtn.disabled = true;
-        try {
-          // Firebase requires a fresh sign-in before it'll let an account
-          // delete itself — this re-proves it's really you.
-          const cred = EmailAuthProvider.credential(currentUser.email, password);
-          await reauthenticateWithCredential(currentUser, cred);
-
-          const uid = currentUser.uid;
-
-          // Leave every conversation you're in before the account itself
-          // goes away, so you stop showing up as a member anywhere.
-          const convoQ = query(collection(db, "conversations"), where("members", "array-contains", uid));
-          const convoSnap = await getDocs(convoQ);
-          await Promise.all(convoSnap.docs.map((d) => updateDoc(d.ref, { members: arrayRemove(uid) }).catch(() => {})));
-
-          await deleteDoc(doc(db, "presence", uid)).catch(() => {});
-          await deleteDoc(doc(db, "users", uid)).catch(() => {});
-
-          justDeletedAccount = true;
-          await deleteUser(currentUser);
-          // onAuthStateChanged's signed-out branch takes it from here —
-          // it sees justDeletedAccount and switches to the sign-up tab.
-
-          deleteAccountModal.classList.add("hidden");
-        } catch (err) {
-          console.error(err);
-          justDeletedAccount = false;
-          deleteAccountError.textContent = friendlyDeleteError(err);
-          deleteAccountError.hidden = false;
-        } finally {
-          confirmDeleteAccountBtn.disabled = false;
-        }
-      });
-
-      // ---------------- Change username ----------------
+      // Change Username
       editNameBtn.addEventListener("click", () => {
         newNameInput.value = currentUser ? (currentUser.displayName || "") : "";
         nameEditError.hidden = true;
@@ -812,7 +713,6 @@
           meName.textContent = newName;
           nameEditRow.hidden = true;
         } catch (err) {
-          console.error(err);
           nameEditError.textContent = "Something went wrong. Try again.";
           nameEditError.hidden = false;
         } finally {
@@ -820,7 +720,44 @@
         }
       });
 
-      // ---------------- Notifications ----------------
+      deleteAccountBtn.addEventListener("click", () => {
+        deleteAccountPassword.value = "";
+        deleteAccountError.hidden = true;
+        deleteAccountModal.classList.remove("hidden");
+        deleteAccountPassword.focus();
+      });
+
+      confirmDeleteAccountBtn.addEventListener("click", async () => {
+        deleteAccountError.hidden = true;
+        const password = deleteAccountPassword.value;
+        if (!password) {
+          deleteAccountError.textContent = "Enter your password to confirm.";
+          deleteAccountError.hidden = false;
+          return;
+        }
+        confirmDeleteAccountBtn.disabled = true;
+        try {
+          const cred = EmailAuthProvider.credential(currentUser.email, password);
+          await reauthenticateWithCredential(currentUser, cred);
+          const uid = currentUser.uid;
+          const convoQ = query(collection(db, "conversations"), where("members", "array-contains", uid));
+          const convoSnap = await getDocs(convoQ);
+          await Promise.all(convoSnap.docs.map((d) => updateDoc(d.ref, { members: arrayRemove(uid) }).catch(() => {})));
+          await deleteDoc(doc(db, "presence", uid)).catch(() => {});
+          await deleteDoc(doc(db, "users", uid)).catch(() => {});
+          justDeletedAccount = true;
+          await deleteUser(currentUser);
+          deleteAccountModal.classList.add("hidden");
+        } catch (err) {
+          justDeletedAccount = false;
+          deleteAccountError.textContent = "Wrong password or something went wrong.";
+          deleteAccountError.hidden = false;
+        } finally {
+          confirmDeleteAccountBtn.disabled = false;
+        }
+      });
+
+      let notifyEnabled = localStorage.getItem("commons_notify_enabled") === "true";
       function updateNotifyBtnUI() {
         const on = notifyEnabled && "Notification" in window && Notification.permission === "granted";
         notifyBtn.classList.toggle("is-on", on);
@@ -834,12 +771,12 @@
           let perm = Notification.permission;
           if (perm === "default") perm = await Notification.requestPermission();
           notifyEnabled = perm === "granted";
-          if (perm === "denied") alert("Notifications are blocked for this site in your browser settings.");
         }
         localStorage.setItem("commons_notify_enabled", String(notifyEnabled));
         updateNotifyBtnUI();
       });
       updateNotifyBtnUI();
+
       menuBtn.addEventListener("click", () => {
         sidebar.classList.add("is-open");
         sidebarBackdrop.classList.add("is-open");
@@ -859,26 +796,25 @@
         });
       });
 
-      // ---------------- State ----------------
       let currentUser = null;
-      let usersMap = new Map();      // uid -> { displayName, email }
-      let presenceMap = new Map();   // uid -> lastSeen millis
-      let convoMetaMap = new Map();  // convoId -> convo data
+      let usersMap = new Map();
+      let presenceMap = new Map();
+      let convoMetaMap = new Map();
       let currentConvoId = null;
       let currentConvoType = null;
+      let justDeletedAccount = false;
+      const seenConvoTimestamps = new Map();
+      let convosBootstrapped = false;
+      let replyTarget = null;
+      const localArchiveMap = new Map();
+      let lastLiveMsgsByConvo = new Map();
+      let lastRenderedConvoId = null;
 
       let unsubUsers = null;
       let unsubPresence = null;
       let unsubConvos = null;
       let unsubMessages = null;
       let presenceTimer = null;
-
-      let replyTarget = null;           // { id, text, displayName } of the message being replied to
-      const localArchiveMap = new Map(); // convoId -> [{ id, ...data }] loaded from an imported backup, view-only
-      const seenConvoTimestamps = new Map(); // convoId -> last lastMessageAt millis we've already notified about
-      let convosBootstrapped = false;    // true once the first conversations snapshot has been handled
-      let notifyEnabled = localStorage.getItem("commons_notify_enabled") === "true";
-      let justDeletedAccount = false; // set right before a successful account deletion, read once by the signed-out handler
 
       onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -917,9 +853,8 @@
             mode = "signup";
             authTabs.forEach((t) => t.classList.toggle("is-active", t.dataset.mode === "signup"));
             nameField.hidden = false;
-            passwordInput.autocomplete = "new-password";
             authSubmit.textContent = "Create account";
-            authNotice.textContent = "Your account has been deleted. Create a new one whenever you're ready.";
+            authNotice.textContent = "Your account has been deleted.";
             authNotice.hidden = false;
           }
         }
@@ -930,12 +865,12 @@
         roomSub.textContent = "Start a new conversation or pick one on the left";
         addPeopleBtn.hidden = true;
         membersBtn.hidden = true;
+        exportBtn.disabled = true;
         currentConvoType = null;
         messageInput.disabled = true;
         sendBtn.disabled = true;
         attachBtn.disabled = true;
         micBtn.disabled = true;
-        exportBtn.disabled = true;
         clearReplyTarget();
         feedInner.innerHTML = "";
         emptyState.hidden = false;
@@ -987,17 +922,12 @@
         return (name || "?").trim().slice(0, 1).toUpperCase();
       }
 
-      // ---------------- Conversations ----------------
       function listenConversations(user) {
         const q = query(collection(db, "conversations"), where("members", "array-contains", user.uid));
         unsubConvos = onSnapshot(q, (snap) => {
           convoMetaMap = new Map();
           snap.forEach((d) => convoMetaMap.set(d.id, d.data()));
 
-          // Fire a browser notification for genuinely new messages, but never
-          // for the first load (that would notify about every existing chat
-          // the moment you sign in) and never for a chat you're already
-          // looking at with the tab in the foreground.
           if (convosBootstrapped) {
             snap.docChanges().forEach((change) => {
               if (change.type !== "added" && change.type !== "modified") return;
@@ -1091,6 +1021,7 @@
             badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
             btn.appendChild(badge);
           }
+
           btn.addEventListener("click", () => {
             selectConversation(id);
             closeSidebarOnMobile();
@@ -1104,9 +1035,6 @@
         currentConvoId = id;
         clearReplyTarget();
         renderChatList();
-        // Enable the composer and start listening for messages right away —
-        // don't wait on convoMetaMap, which for a just-created chat may not
-        // have synced from the "conversations" snapshot listener yet.
         messageInput.disabled = false;
         sendBtn.disabled = false;
         attachBtn.disabled = false;
@@ -1114,14 +1042,9 @@
         exportBtn.disabled = false;
         applyRoomHeader(id);
         listenConversationMessages(id);
-        // Opening a chat counts as reading it — clear its unread badge.
         updateDoc(doc(db, "conversations", id), { [`unread.${currentUser.uid}`]: 0 }).catch(() => {});
       }
 
-      // Fills in the room title/subtitle/add-people button for the given
-      // conversation if we have its data yet. Called both right after
-      // picking a chat and again whenever the conversations listener
-      // delivers fresh data for it (e.g. right after it's first created).
       function applyRoomHeader(id) {
         if (id !== currentConvoId) return;
         const convo = convoMetaMap.get(id);
@@ -1137,7 +1060,9 @@
         roomTitle.textContent = convoTitle(id, convo);
         if (convo.type === "group") {
           roomSub.textContent = (convo.members || []).length + " members";
-          addPeopleBtn.hidden = false;
+          const isCreator = convo.createdBy === currentUser.uid;
+          const allowAdd = convo.allowMembersAdd !== false;
+          addPeopleBtn.hidden = !(isCreator || allowAdd);
           membersBtn.hidden = false;
         } else {
           const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
@@ -1146,11 +1071,6 @@
           membersBtn.hidden = true;
         }
       }
-
-      const EDIT_WINDOW_MS = 15 * 60 * 1000;
-      let lastLiveMsgsByConvo = new Map();   // convoId -> live message array, kept for re-merging on import/cancel
-      let lastRenderedConvoId = null;
-      let lastRenderedMerged = [];
 
       function listenConversationMessages(convoId) {
         if (unsubMessages) unsubMessages();
@@ -1165,10 +1085,6 @@
             const data = docSnap.data();
             liveMsgs.push({ id: docSnap.id, data, archived: false });
 
-            // No server push exists in this app, so "delivered" and "read"
-            // both just mean "someone else's listener has now seen this
-            // doc" — close enough for a double/blue-tick indicator, and it
-            // costs one extra write per message per other viewer.
             if (data.uid !== currentUser.uid && !data.deleted) {
               const delivered = data.deliveredTo || [];
               const read = data.readBy || [];
@@ -1182,11 +1098,6 @@
           });
           lastLiveMsgsByConvo.set(convoId, liveMsgs);
           renderFeed(convoId, liveMsgs);
-
-          // This listener only runs while convoId is the open chat, so any
-          // message arriving here has already been seen — keep the unread
-          // badge at 0 instead of letting it pop back on while you're
-          // actively looking at the conversation.
           updateDoc(doc(db, "conversations", convoId), { [`unread.${currentUser.uid}`]: 0 }).catch(() => {});
         });
       }
@@ -1198,7 +1109,6 @@
         merged.sort((a, b) => millisOf(a.data.createdAt) - millisOf(b.data.createdAt));
 
         lastRenderedConvoId = convoId;
-        lastRenderedMerged = merged;
 
         feedInner.innerHTML = "";
         if (merged.length === 0) {
@@ -1222,6 +1132,7 @@
         return isNaN(parsed) ? Date.now() : parsed;
       }
 
+      const EDIT_WINDOW_MS = 15 * 60 * 1000;
       function withinEditWindow(msg) { return Date.now() - millisOf(msg.createdAt) < EDIT_WINDOW_MS; }
 
       function replySnippet(msg) {
@@ -1259,7 +1170,7 @@
           if (!dragging) return;
           const dx = e.clientX - startX, dy = e.clientY - startY;
           if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-          if (Math.abs(dy) > Math.abs(dx)) return; // vertical scroll — let it through, don't hijack
+          if (Math.abs(dy) > Math.abs(dx)) return;
           moved = true;
           const clamped = Math.max(0, Math.min(70, dx));
           innerEl.style.transform = "translateX(" + clamped + "px)";
@@ -1297,7 +1208,7 @@
             await updateDoc(doc(db, "conversations", convoId, "messages", id), {
               text: newText, edited: true, editedAt: serverTimestamp()
             });
-          } catch (err) { console.error(err); saveBtn.disabled = false; }
+          } catch (err) { saveBtn.disabled = false; }
         });
         cancelBtn.addEventListener("click", renderFeedFromCache);
         actionsRow.append(cancelBtn, saveBtn);
@@ -1307,26 +1218,21 @@
       }
 
       async function deleteMessage(id, convoId) {
-        if (!confirm("Delete this message? This can't be undone.")) return;
+        if (!confirm("Delete this message?")) return;
         try {
           await updateDoc(doc(db, "conversations", convoId, "messages", id), {
             deleted: true, text: "", fileURL: null, fileName: null, fileSize: null, kind: null,
             replyTo: null, deletedAt: serverTimestamp()
           });
-        } catch (err) { console.error(err); }
+        } catch (err) {}
       }
 
-      // ---------------- Messages ----------------
       function renderMessage(msg, id, convoId, archived) {
         const mine = !!currentUser && msg.uid === currentUser.uid;
 
         const row = document.createElement("div");
         row.className = "msg " + (mine ? "mine" : "theirs") + (archived ? " is-archived" : "");
 
-        // Show the sender's name above their bubble in groups, where it
-        // isn't already obvious who's talking. Never shown on your own
-        // messages, and skipped in 1:1 chats since the header already
-        // says who you're talking to.
         if (!mine && currentConvoType === "group") {
           const name = document.createElement("span");
           name.className = "msg-name";
@@ -1424,6 +1330,7 @@
         time.className = "msg-time";
         time.textContent = formatTime(msg.createdAt);
         timeRow.appendChild(time);
+
         if (mine && !msg.deleted && !archived) {
           const ticks = document.createElement("span");
           const delivered = (msg.deliveredTo || []).length > 0;
@@ -1439,16 +1346,7 @@
         wrap.appendChild(inner);
         row.appendChild(wrap);
 
-        if (archived) {
-          const tag = document.createElement("span");
-          tag.className = "archive-tag";
-          tag.textContent = "archived copy";
-          row.appendChild(tag);
-          feedInner.appendChild(row);
-          return;
-        }
-
-        if (!msg.deleted) {
+        if (!archived && !msg.deleted) {
           const actions = document.createElement("div");
           actions.className = "msg-actions";
 
@@ -1575,62 +1473,12 @@
           await sendMessage(payload);
           uploadStatus.hidden = true;
         } catch (err) {
-          console.error(err);
           uploadStatus.textContent = "Upload failed. Try again.";
           setTimeout(() => { uploadStatus.hidden = true; }, 3000);
         }
       });
 
-      // ---------------- Export / import a chat backup ----------------
-      exportBtn.addEventListener("click", async () => {
-        if (!currentConvoId) return;
-        exportBtn.disabled = true;
-        try {
-          const q = query(collection(db, "conversations", currentConvoId, "messages"), orderBy("createdAt", "asc"), limit(5000));
-          const snap = await getDocs(q);
-          const messages = [];
-          snap.forEach((d) => {
-            const data = d.data();
-            messages.push({
-              id: d.id,
-              data: { ...data, createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString() : null }
-            });
-          });
-          const payload = { convoId: currentConvoId, title: roomTitle.textContent, exportedAt: new Date().toISOString(), messages };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "commons-chat-" + (roomTitle.textContent || "chat").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".json";
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          console.error(err);
-          alert("Couldn't export this chat. Try again.");
-        } finally {
-          exportBtn.disabled = false;
-        }
-      });
-
-      importBtn.addEventListener("click", () => importFileInput.click());
-      importFileInput.addEventListener("change", async () => {
-        const file = importFileInput.files[0];
-        importFileInput.value = "";
-        if (!file || !currentConvoId) return;
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const messages = Array.isArray(parsed) ? parsed : (parsed.messages || []);
-          localArchiveMap.set(currentConvoId, messages);
-          renderFeed(currentConvoId, lastLiveMsgsByConvo.get(currentConvoId) || []);
-          alert("Imported " + messages.length + " archived message(s) into this chat's view (local to this browser only).");
-        } catch (err) {
-          console.error(err);
-          alert("That file doesn't look like a valid Commons export.");
-        }
-      });
-
-      // ---------------- Voice-to-text input ----------------
+      // Voice-to-text
       const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognizer = null, listening = false;
       if (SpeechRecognitionCtor) {
@@ -1664,6 +1512,53 @@
         });
       }
 
+      // Export / Import
+      exportBtn.addEventListener("click", async () => {
+        if (!currentConvoId) return;
+        exportBtn.disabled = true;
+        try {
+          const q = query(collection(db, "conversations", currentConvoId, "messages"), orderBy("createdAt", "asc"), limit(5000));
+          const snap = await getDocs(q);
+          const messages = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            messages.push({
+              id: d.id,
+              data: { ...data, createdAt: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString() : null }
+            });
+          });
+          const payload = { convoId: currentConvoId, title: roomTitle.textContent, exportedAt: new Date().toISOString(), messages };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "commons-chat-" + (roomTitle.textContent || "chat").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".json";
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          alert("Couldn't export this chat.");
+        } finally {
+          exportBtn.disabled = false;
+        }
+      });
+
+      importBtn.addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", async () => {
+        const file = importFileInput.files[0];
+        importFileInput.value = "";
+        if (!file || !currentConvoId) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const messages = Array.isArray(parsed) ? parsed : (parsed.messages || []);
+          localArchiveMap.set(currentConvoId, messages);
+          renderFeed(currentConvoId, lastLiveMsgsByConvo.get(currentConvoId) || []);
+          alert("Imported " + messages.length + " archived message(s) into this chat's view.");
+        } catch (err) {
+          alert("That file doesn't look like a valid Commons export.");
+        }
+      });
+
       async function sendMessage(payload) {
         const user = currentUser;
         if (!user || !currentConvoId) return;
@@ -1688,12 +1583,9 @@
             lastMessageSenderUid: user.uid,
             ...unreadBump
           });
-        } catch (err) {
-          console.error(err);
-        }
+        } catch (err) {}
       }
 
-      // ---------------- New DM ----------------
       newDmBtn.addEventListener("click", () => {
         dmSearch.value = "";
         renderDmUserList();
@@ -1735,44 +1627,33 @@
           btn.append(avatar, nameSpan);
           btn.addEventListener("click", async () => {
             dmModal.classList.add("hidden");
-            await startDm(uid, u.displayName || u.email);
+            await startDm(uid);
           });
           li.appendChild(btn);
           dmUserList.appendChild(li);
         });
       }
 
-      async function startDm(otherUid, otherName) {
+      async function startDm(otherUid) {
         const id = [currentUser.uid, otherUid].sort().join("_");
         const convoRef = doc(db, "conversations", id);
         try {
-          // A single merge write, no read first. Reading the doc before it
-          // exists is what was breaking this: security rules can't confirm
-          // you're a member of a conversation that isn't there yet, so that
-          // read was thrown out as a permission error and silently aborted
-          // the whole function before the chat ever opened. merge:true
-          // makes this safe to call every time — if the chat already
-          // exists it just re-asserts the same type/members and leaves
-          // lastMessage/lastMessageAt untouched; if it doesn't exist yet,
-          // this is what creates it.
           await setDoc(convoRef, {
             type: "dm",
             members: [currentUser.uid, otherUid]
           }, { merge: true });
         } catch (err) {
-          console.error(err);
           return;
         }
         selectConversation(id);
         closeSidebarOnMobile();
       }
 
-      // ---------------- New group ----------------
       let selectedGroupMembers = new Set();
-
       newGroupBtn.addEventListener("click", () => {
         groupNameInput.value = "";
         groupSearch.value = "";
+        groupAllowAddToggle.checked = true;
         groupError.hidden = true;
         selectedGroupMembers = new Set();
         renderGroupUserList();
@@ -1822,6 +1703,7 @@
 
       createGroupBtn.addEventListener("click", async () => {
         const name = groupNameInput.value.trim();
+        const allowMembersAdd = groupAllowAddToggle.checked;
         groupError.hidden = true;
         if (!name) {
           groupError.textContent = "Give the group a name.";
@@ -1841,6 +1723,7 @@
             type: "group",
             name,
             members,
+            allowMembersAdd,
             createdBy: currentUser.uid,
             createdAt: serverTimestamp(),
             lastMessageAt: serverTimestamp(),
@@ -1850,7 +1733,6 @@
           selectConversation(docRef.id);
           closeSidebarOnMobile();
         } catch (err) {
-          console.error(err);
           groupError.textContent = "Something went wrong. Try again.";
           groupError.hidden = false;
         } finally {
@@ -1858,9 +1740,8 @@
         }
       });
 
-      // ---------------- Add people to an existing group ----------------
+      // Add people to existing group
       let selectedNewMembers = new Set();
-
       addPeopleBtn.addEventListener("click", () => {
         if (!currentConvoId || currentConvoType !== "group") return;
         addPeopleSearch.value = "";
@@ -1928,7 +1809,6 @@
           });
           addPeopleModal.classList.add("hidden");
         } catch (err) {
-          console.error(err);
           addPeopleError.textContent = "Something went wrong. Try again.";
           addPeopleError.hidden = false;
         } finally {
@@ -1936,7 +1816,7 @@
         }
       });
 
-      // ---------------- Group members / remove ----------------
+      // Group members modal & creator permissions
       membersBtn.addEventListener("click", () => {
         if (!currentConvoId || currentConvoType !== "group") return;
         renderMembersList();
@@ -1948,6 +1828,18 @@
         if (!convo) return;
         const members = convo.members || [];
         const amCreator = convo.createdBy === currentUser.uid;
+
+        allowMembersAddToggle.checked = convo.allowMembersAdd !== false;
+        allowMembersAddToggle.disabled = !amCreator;
+        allowMembersAddToggle.onchange = async () => {
+          if (!amCreator) return;
+          try {
+            await updateDoc(doc(db, "conversations", currentConvoId), {
+              allowMembersAdd: allowMembersAddToggle.checked
+            });
+          } catch (e) {}
+        };
+
         membersList.innerHTML = "";
         members.forEach((uid) => {
           const li = document.createElement("li");
@@ -1970,10 +1862,6 @@
             tag.textContent = "Creator";
             row.appendChild(tag);
           } else if (amCreator) {
-            // Only the person who created the group can remove members.
-            // This is also enforced in Firestore security rules, since a
-            // client-side check alone can't stop someone from calling the
-            // database directly.
             const removeBtn = document.createElement("button");
             removeBtn.type = "button";
             removeBtn.className = "member-remove";
@@ -1994,9 +1882,7 @@
             members: arrayRemove(uid)
           });
           renderMembersList();
-        } catch (err) {
-          console.error(err);
-        }
+        } catch (e) {}
       }
     }
   </script>
