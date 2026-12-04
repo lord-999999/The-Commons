@@ -563,11 +563,14 @@
     function initApp() {
       const app = initializeApp(firebaseConfig);
 
-    // Initialize Firebase App Check with reCAPTCHA Enterprise
-    const appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider("6LdV_z4uAAAAAIH_X3pILN3FI9pD09JHGFwIJzgQ"),
-      isTokenAutoRefreshEnabled: true
-    });
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider("6LdV_z4uAAAAAIH_X3pILN3FI9pD09JHGFwIJzgQ"),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (e) {
+      console.warn("App Check not enabled:", e);
+    }
       const auth = getAuth(app);
       const db = getFirestore(app);
       const storage = getStorage(app);
