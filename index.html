@@ -171,7 +171,7 @@
   .msg-swipe-wrap { position: relative; width: 100%; display: flex; }
   .msg.theirs .msg-swipe-wrap { justify-content: flex-start; }
   .msg.mine .msg-swipe-wrap { justify-content: flex-end; }
-  .msg-swipe-inner { display: flex; flex-direction: column; max-width: 100%; touch-action: pan-y; transition: transform 0.15s ease; }
+  .msg-swipe-inner { display: flex; flex-direction: column; max-width: 88%; touch-action: pan-y; transition: transform 0.15s ease; }
   .reply-affordance {
     position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; font-size: 1.1rem;
     color: var(--paper-dim); transition: opacity 0.1s ease;
@@ -182,15 +182,15 @@
   .msg.mine { align-items: flex-end; }
   .msg-name { font-weight: 600; font-size: 0.78rem; color: var(--gold); padding: 0 0.95rem 0.2rem; }
   .msg-bubble {
-    max-width: min(480px, 78%); border-radius: 16px; padding: 0.55rem 0.85rem;
-    display: flex; flex-direction: column; gap: 0.3rem;
+    max-width: min(560px, 100%); min-width: 78px; border-radius: 16px; padding: 0.65rem 0.95rem;
+    display: flex; flex-direction: column; gap: 0.3rem; word-break: break-word;
   }
   .msg.theirs .msg-bubble { background: var(--panel-2); border-bottom-left-radius: 4px; }
   .msg.mine .msg-bubble { background: var(--gold); color: #211405; border-bottom-right-radius: 4px; }
   .msg-body { margin: 0; white-space: pre-wrap; word-break: break-word; }
   
   .msg-time-row { display: flex; align-items: center; gap: 0.3rem; align-self: flex-end; }
-  .msg-time { font-size: 0.68rem; opacity: 0.7; }
+  .msg-time { font-size: 0.68rem; opacity: 0.7; white-space: nowrap; }
   .msg.theirs .msg-time { color: var(--paper-dim); }
   .msg.mine .msg-time { color: #211405; }
   
@@ -353,6 +353,7 @@
       <div class="chat-actions">
         <button id="newDmBtn" type="button" class="btn btn-ghost btn-sm">+ New chat</button>
         <button id="newGroupBtn" type="button" class="btn btn-ghost btn-sm">+ New group</button>
+        <button id="newAiBtn" type="button" class="btn btn-ghost btn-sm">✨ AI</button>
       </div>
 
       <ul id="chatList" class="chat-list">
@@ -526,6 +527,10 @@
       getStorage, ref, uploadBytes, getDownloadURL
     } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-storage.js";
 
+    import {
+      getAI, getGenerativeModel, GoogleAIBackend
+    } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-ai.js";
+    
     const firebaseConfig = {
       apiKey: "AIzaSyDilQNezZbvO8EErbHULaxTAxHWLvj-ycs",
       authDomain: "the-commons-2d54a.firebaseapp.com",
@@ -557,10 +562,25 @@
 
     function initApp() {
       const app = initializeApp(firebaseConfig);
+
+    // Initialize Firebase App Check with reCAPTCHA Enterprise
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider("6LdV_z4uAAAAAIH_X3pILN3FI9pD09JHGFwIJzgQ"),
+      isTokenAutoRefreshEnabled: true
+    });
       const auth = getAuth(app);
       const db = getFirestore(app);
       const storage = getStorage(app);
 
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
+
+    window.askAI = async (prompt) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    };
+
+    
       const appEl = document.getElementById("app");
       const authForm = document.getElementById("authForm");
       const authTabs = document.querySelectorAll(".auth-tab");
@@ -964,7 +984,7 @@
       }
 
       function convoTitle(id, convo) {
-        if (convo.type === "group") return convo.name || "Group chat";
+        if (convo.type === "group" || convo.type === "ai") return convo.name || "Chat";
         const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
         return otherUid ? userName(otherUid) : "Direct message";
       }
@@ -1064,6 +1084,10 @@
           const allowAdd = convo.allowMembersAdd !== false;
           addPeopleBtn.hidden = !(isCreator || allowAdd);
           membersBtn.hidden = false;
+        } else if (convo.type === "ai") {
+          roomSub.textContent = "Always online • Powered by Gemini";
+          addPeopleBtn.hidden = true;
+          membersBtn.hidden = true;
         } else {
           const otherUid = (convo.members || []).find((m) => m !== currentUser.uid);
           roomSub.textContent = otherUid && isOnline(otherUid) ? "Online" : "Offline";
@@ -1228,12 +1252,12 @@
       }
 
       function renderMessage(msg, id, convoId, archived) {
-        const mine = !!currentUser && msg.uid === currentUser.uid;
+        const mine = !!currentUser && msg.uid === currentUser.uid && msg.uid !== "commons-ai";
 
         const row = document.createElement("div");
         row.className = "msg " + (mine ? "mine" : "theirs") + (archived ? " is-archived" : "");
 
-        if (!mine && currentConvoType === "group") {
+        if (!mine && (currentConvoType === "group" || msg.uid === "commons-ai")) {
           const name = document.createElement("span");
           name.className = "msg-name";
           name.textContent = msg.displayName || "Someone";
@@ -1562,6 +1586,7 @@
       async function sendMessage(payload) {
         const user = currentUser;
         if (!user || !currentConvoId) return;
+        const convoId = currentConvoId;
         const data = {
           uid: user.uid,
           displayName: user.displayName || user.email,
@@ -1571,19 +1596,67 @@
           ...payload
         };
         try {
-          await addDoc(collection(db, "conversations", currentConvoId, "messages"), data);
+          await addDoc(collection(db, "conversations", convoId, "messages"), data);
           const preview = payload.text ? payload.text : (payload.kind === "image" ? "📷 Photo" : payload.kind === "video" ? "🎞️ Video" : "📄 " + (payload.fileName || "File"));
-          const convo = convoMetaMap.get(currentConvoId);
+          const convo = convoMetaMap.get(convoId);
           const others = ((convo && convo.members) || []).filter((m) => m !== user.uid);
           const unreadBump = {};
           others.forEach((uid) => { unreadBump[`unread.${uid}`] = increment(1); });
-          await updateDoc(doc(db, "conversations", currentConvoId), {
+          await updateDoc(doc(db, "conversations", convoId), {
             lastMessage: preview.slice(0, 120),
             lastMessageAt: serverTimestamp(),
             lastMessageSenderUid: user.uid,
             ...unreadBump
           });
-        } catch (err) {}
+
+          // Trigger Gemini AI if in dedicated AI chat OR if message starts with "@ai"
+          const isAiRoom = (convo && convo.type === "ai") || convoId.startsWith("ai_");
+          const text = (payload.text || "").trim();
+          const isMention = /^@ai\b/i.test(text);
+
+          if ((isAiRoom || isMention) && text) {
+            const prompt = isMention ? text.replace(/^@ai\b/i, "").trim() : text;
+            if (!prompt) return;
+
+            roomSub.textContent = "✨ Commons AI is thinking…";
+
+            // Include last 10 messages so AI understands conversation context
+            const recent = (lastLiveMsgsByConvo.get(convoId) || [])
+              .slice(-10)
+              .filter((m) => m.data && m.data.text && !m.data.deleted)
+              .map((m) => `${m.data.displayName || "User"}: ${m.data.text}`)
+              .join("\n");
+
+            const fullPrompt = `You are Commons AI, a helpful assistant inside "The Commons" messaging app. Keep replies concise and friendly.\n\nRecent chat context:\n${recent}\n\nUser request: ${prompt}`;
+
+            try {
+              const aiReply = await window.askAI(fullPrompt);
+
+              await addDoc(collection(db, "conversations", convoId, "messages"), {
+                uid: "commons-ai",
+                displayName: "✨ Commons AI",
+                text: aiReply,
+                createdAt: serverTimestamp(),
+                deliveredTo: [user.uid],
+                readBy: []
+              });
+
+              await updateDoc(doc(db, "conversations", convoId), {
+                lastMessage: aiReply.slice(0, 120),
+                lastMessageAt: serverTimestamp(),
+                lastMessageSenderUid: "commons-ai"
+              });
+            } catch (aiErr) {
+              console.error("AI error:", aiErr);
+              alert("Commons AI couldn't reply: " + (aiErr.message || aiErr));
+            } finally {
+              applyRoomHeader(convoId);
+            }
+          }
+        } catch (err) {
+          console.error("Message/AI error:", err);
+          applyRoomHeader(convoId);
+        }
       }
 
       newDmBtn.addEventListener("click", () => {
@@ -1648,6 +1721,18 @@
         selectConversation(id);
         closeSidebarOnMobile();
       }
+
+      document.getElementById("newAiBtn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const aiConvoId = `ai_${currentUser.uid}`;
+        await setDoc(doc(db, "conversations", aiConvoId), {
+          type: "ai",
+          name: "✨ Commons AI",
+          members: [currentUser.uid]
+        }, { merge: true });
+        selectConversation(aiConvoId);
+        closeSidebarOnMobile();
+      });
 
       let selectedGroupMembers = new Set();
       newGroupBtn.addEventListener("click", () => {
